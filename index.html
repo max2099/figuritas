@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Contador de Figuritas</title>
+
+  <!-- Bootstrap CSS (CDN) -->
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="./app.css" />
+</head>
+<body class="bg-app text-app">
+
+  <!-- Navbar -->
+  <nav class="navbar navbar-expand-lg navbar-dark sticky-top nav-blur border-bottom border-soft">
+    <div class="container">
+      <div class="d-flex flex-column">
+        <span class="fw-bold small">Contador de Figuritas</span>
+        <span class="text-muted-app small">Desarrollado por Spencer Arquimedes</span>
+      </div>
+
+      <!-- Desktop actions -->
+      <div class="d-none d-lg-flex gap-2 align-items-center">
+        <button class="btn btn-outline-light btn-sm" id="btnShare" title="Link público (solo lectura)">🔗 Compartir</button>
+        <button class="btn btn-outline-light btn-sm" id="btnExport" title="Exportar respaldo (.json)">💾 Exportar</button>
+        <button class="btn btn-outline-light btn-sm" id="btnImport" title="Importar respaldo (.json)">📥 Importar</button>
+        <button class="btn btn-info btn-sm text-dark fw-bold" id="btnNewAlbum">➕ Nuevo álbum</button>
+      </div>
+
+      <!-- Mobile hamburger -->
+      <button
+        class="navbar-toggler d-lg-none"
+        type="button"
+        data-bs-toggle="offcanvas"
+        data-bs-target="#actionsOffcanvas"
+        aria-controls="actionsOffcanvas"
+        aria-label="Menú"
+      >
+        <span class="navbar-toggler-icon"></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Mobile offcanvas actions -->
+  <div class="offcanvas offcanvas-end text-bg-dark" tabindex="-1" id="actionsOffcanvas" aria-labelledby="actionsOffcanvasLabel">
+    <div class="offcanvas-header border-bottom border-soft">
+      <h5 class="offcanvas-title" id="actionsOffcanvasLabel">Acciones</h5>
+      <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Cerrar"></button>
+    </div>
+    <div class="offcanvas-body d-flex flex-column gap-2">
+      <button class="btn btn-outline-light" id="mShare">🔗 Compartir</button>
+      <button class="btn btn-outline-light" id="mExport">💾 Exportar</button>
+      <button class="btn btn-outline-light" id="mImport">📥 Importar</button>
+      <button class="btn btn-info text-dark fw-bold" id="mNew">➕ Nuevo álbum</button>
+      <div class="small text-muted-app mt-2">
+        En móvil, las acciones viven aquí para que el encabezado se vea limpio.
+      </div>
+    </div>
+  </div>
+
+  <main class="container py-3 pb-5">
+    <div class="alert alert-warning border-soft bg-warn text-app d-none" id="roBanner">
+      👀 Estás viendo un link público en <b>solo lectura</b>. No se guardarán cambios.
+    </div>
+
+    <!-- Tabs -->
+    <div class="d-flex gap-2 mb-3">
+      <button class="btn btn-outline-light flex-fill" id="tabHome">🏠 Inicio</button>
+      <button class="btn btn-outline-light flex-fill" id="tabNums">🔢 Números</button>
+    </div>
+
+    <!-- HOME VIEW -->
+    <section id="viewHome">
+      <div class="row g-3">
+        <div class="col-12 col-lg-5">
+          <div class="card card-app border-soft shadow-app">
+            <div class="card-body">
+              <h6 class="fw-bold mb-3">Álbum</h6>
+
+              <div class="row g-2 align-items-end">
+                <div class="col-12">
+                  <label class="form-label small text-muted-app fw-bold">Selecciona</label>
+                  <select class="form-select form-select-app" id="albumSelect"></select>
+                </div>
+                <div class="col-6">
+                  <button class="btn btn-outline-light w-100" id="btnEditAlbum">✏️ Editar</button>
+                </div>
+                <div class="col-6">
+                  <button class="btn btn-outline-danger w-100" id="btnDeleteAlbum">🗑️ Eliminar</button>
+                </div>
+              </div>
+
+              <div class="mt-3 small text-muted-app">
+                ✅ <b>Toque</b>: Tengo ↔ Me falta &nbsp;•&nbsp; ✋ <b>Mantener</b>: Repetida ↔ No repetida (si es repetida, también cuenta como “Tengo”).
+              </div>
+
+              <div class="row g-2 mt-3">
+                <div class="col-6">
+                  <div class="p-3 rounded-3 stat-box border-soft">
+                    <div class="small text-muted-app fw-bold">TOTAL</div>
+                    <div class="fs-3 fw-black" id="statTotal">0</div>
+                  </div>
+                </div>
+                <div class="col-6">
+                  <div class="p-3 rounded-3 stat-box border-soft">
+                    <div class="small text-muted-app fw-bold">TENGO</div>
+                    <div class="fs-3 fw-black" id="statHave">0</div>
+                  </div>
+                </div>
+                <div class="col-6">
+                  <div class="p-3 rounded-3 stat-box border-soft">
+                    <div class="small text-muted-app fw-bold">ME FALTAN</div>
+                    <div class="fs-3 fw-black" id="statMissing">0</div>
+                  </div>
+                </div>
+                <div class="col-6">
+                  <div class="p-3 rounded-3 stat-box border-soft">
+                    <div class="small text-muted-app fw-bold">REPETIDAS</div>
+                    <div class="fs-3 fw-black" id="statDup">0</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="mt-3 p-3 rounded-3 border-soft">
+                <div class="progress bg-soft" style="height: 12px;">
+                  <div class="progress-bar progress-bar-app" id="barFill" style="width:0%"></div>
+                </div>
+                <div class="d-flex justify-content-between small text-muted-app fw-bold mt-2">
+                  <span id="pctText">0% completo</span>
+                  <span>Ver números para marcar</span>
+                </div>
+              </div>
+
+              <div class="d-flex flex-wrap gap-2 mt-3">
+                <button class="btn btn-info text-dark fw-bold" id="btnNumbers">🔢 Ver números</button>
+                <button class="btn btn-outline-light" id="btnClearDup">🧹 Limpiar repetidas</button>
+                <button class="btn btn-outline-light" id="btnResetHave">↩️ Reset álbum</button>
+              </div>
+
+              <div class="mt-3 small text-muted-app">
+                💾 Guarda automático en este dispositivo. <br/>
+                💾 Exportar/Importar te deja respaldar en Drive manualmente. <br/>
+                🔗 Compartir crea un link <b>solo lectura</b>.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-12 col-lg-7">
+          <div class="card card-app border-soft shadow-app">
+            <div class="card-body">
+              <h6 class="fw-bold mb-3">Historial (rápido)</h6>
+              <div class="p-3 rounded-3 border-soft bg-soft small" id="historyBox">
+                Aún no hay acciones. Marca figuritas para que aparezca el historial.
+              </div>
+              <div class="mt-3">
+                <button class="btn btn-outline-light btn-sm" id="btnClearHistory">🧽 Limpiar historial</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- NUMBERS VIEW -->
+    <section id="viewNumbers" class="d-none">
+      <div class="card card-app border-soft shadow-app">
+        <div class="card-body">
+          <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center">
+            <div class="d-flex flex-wrap gap-2 align-items-center">
+              <button class="btn btn-outline-light btn-sm" id="btnBack">⬅️ Volver</button>
+              <div class="small text-muted-app fw-bold">
+                <span class="legend-dot have"></span> Tengo
+                <span class="legend-dot miss ms-2"></span> Falta
+                <span class="legend-dot dup ms-2"></span> Repetida
+              </div>
+            </div>
+
+            <div class="d-flex gap-2 align-items-center">
+              <input class="form-control form-control-app" id="jumpInput" inputmode="numeric" placeholder="Ir al N° (ej. 237)" style="width:180px">
+              <button class="btn btn-outline-light btn-sm" id="btnJump">🔎 Ir</button>
+            </div>
+          </div>
+
+          <hr class="border-soft my-3"/>
+
+          <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-2">
+            <div class="d-flex flex-wrap gap-2">
+              <button class="btn btn-sm btn-outline-light pill on" data-filter="all">Todas</button>
+              <button class="btn btn-sm btn-outline-light pill" data-filter="missing">Faltantes</button>
+              <button class="btn btn-sm btn-outline-light pill" data-filter="have">Tengo</button>
+              <button class="btn btn-sm btn-outline-light pill" data-filter="dup">Repetidas</button>
+            </div>
+            <div class="small text-muted-app fw-bold" id="numbersSummary">—</div>
+          </div>
+
+          <div class="p-2 rounded-3 border-soft bg-soft">
+            <div class="numGridInner" id="numGridInner"></div>
+          </div>
+
+          <div class="small text-muted-app mt-3">
+            Tip: para marcar repetidas rápido, mantén presionado el número ✋.
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Album Modal -->
+  <div class="modal fade" id="albumModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content modal-app border-soft">
+        <div class="modal-header border-soft">
+          <h6 class="modal-title fw-bold" id="modalTitle">Nuevo álbum</h6>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body">
+          <label class="form-label small text-muted-app fw-bold">Nombre</label>
+          <input class="form-control form-control-app mb-3" id="albumName" placeholder="Ej. Mundial 2022" maxlength="60"/>
+
+          <label class="form-label small text-muted-app fw-bold">Total de figuritas</label>
+          <input class="form-control form-control-app" id="albumTotal" inputmode="numeric" placeholder="Ej. 600"/>
+          <div class="small text-muted-app mt-2">
+            Si tu álbum es grande (500+), el grid se carga por bloques para no trabar el celu.
+          </div>
+        </div>
+        <div class="modal-footer border-soft">
+          <button class="btn btn-outline-light" data-bs-dismiss="modal">Cancelar</button>
+          <button class="btn btn-info text-dark fw-bold" id="btnSaveModal">Guardar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hidden file input -->
+  <input type="file" id="fileImport" accept="application/json" class="d-none" />
+
+  <!-- Toast -->
+  <div class="toast-container position-fixed bottom-0 start-50 translate-middle-x p-3" style="z-index: 2000;">
+    <div id="appToast" class="toast text-bg-dark border-soft" role="alert" aria-live="assertive" aria-atomic="true">
+      <div class="toast-body" id="toastMsg">Listo</div>
+    </div>
+  </div>
+
+  <!-- Bootstrap JS (CDN) -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script src="./app.js"></script>
+</body>
+</html>
